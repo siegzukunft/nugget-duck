@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nugget the Duck’s Mystery Gift</title>
+    <!-- Optional webfont for extra cuteness (falls back gracefully offline). -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg1:#fffef5;
+        --bg2:#fff9e0;
+        --bg3:#fff3c4;
+        --ink:#2d3a1f;
+        --muted:#5c6b3d;
+        --card:#ffffffcc;
+        --shadow: 0 16px 40px rgba(10, 28, 48, .18);
+        --shadow-soft: 0 10px 24px rgba(10, 28, 48, .12);
+        --radius: 22px;
+        --accent:#ff6aa8;
+        --accent2:#7b6bff;
+        --success:#15c18c;
+      }
+
+      *{ box-sizing:border-box; }
+      html, body{ height:100%; }
+      body{
+        margin:0;
+        color:var(--ink);
+        /* Cute + bubbly font stack (webfont first; offline fallbacks included). */
+        font-family:
+          "Fredoka",
+          "Baloo 2",
+          "Nunito",
+          "Chalkboard SE",
+          "Marker Felt",
+          ui-rounded,
+          "SF Pro Rounded",
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          Roboto,
+          Helvetica,
+          Arial,
+          "Apple Color Emoji",
+          "Segoe UI Emoji";
+        background:
+          radial-gradient(900px 500px at 20% 20%, rgba(255,253,231,.9), rgba(255,255,255,0) 55%),
+          radial-gradient(800px 480px at 85% 15%, rgba(255,248,200,.7), rgba(255,255,255,0) 55%),
+          linear-gradient(180deg, var(--bg1), var(--bg2) 40%, var(--bg3));
+        overflow-x:hidden;
+      }
+
+      .wrap{
+        min-height:100%;
+        display:grid;
+        place-items:center;
+        padding: 22px 14px 28px;
+      }
+
+      .panel{
+        width:min(980px, 100%);
+        display:grid;
+        gap:14px;
+        padding: 18px;
+        border-radius: 30px;
+        background: linear-gradient(180deg, rgba(255,255,255,.78), rgba(255,255,255,.55));
+        box-shadow: var(--shadow);
+        border: 1px solid rgba(255,255,255,.55);
+        position:relative;
+        isolation:isolate;
+      }
+
+      .panel::before{
+        content:"";
+        position:absolute;
+        inset:-2px;
+        border-radius: 32px;
+        background:
+          radial-gradient(200px 200px at 12% 18%, rgba(255,235,150,.25), rgba(255,255,255,0) 60%),
+          radial-gradient(220px 220px at 90% 18%, rgba(200,230,180,.22), rgba(255,255,255,0) 60%),
+          radial-gradient(260px 220px at 70% 90%, rgba(255,200,180,.18), rgba(255,255,255,0) 60%);
+        z-index:-1;
+        filter: blur(10px);
+        opacity:.9;
+      }
+
+      header{
+        display:flex;
+        align-items:flex-start;
+        justify-content:space-between;
+        gap:12px;
+        padding: 6px 6px 0;
+      }
+
+      .title{
+        display:grid;
+        gap:4px;
+      }
+      .title h1{
+        margin:0;
+        font-size: clamp(22px, 2.6vw, 30px);
+        letter-spacing:-.02em;
+        font-weight: 800;
+      }
+      .title p{
+        margin:0;
+        color: var(--muted);
+        font-size: 14px;
+        line-height:1.35;
+      }
+
+      .pill{
+        user-select:none;
+        display:flex;
+        align-items:center;
+        gap:8px;
+        padding:10px 12px;
+        background: rgba(255,255,255,.9);
+        border:1px solid rgba(18, 48, 78, .08);
+        border-radius: 999px;
+        box-shadow: var(--shadow-soft);
+        font-weight:700;
+        font-size: 13px;
+        color: var(--ink);
+        white-space:nowrap;
+      }
+      .dot{
+        width:10px; height:10px;
+        border-radius:50%;
+        background: radial-gradient(circle at 30% 30%, #fff, #fff0 50%), linear-gradient(180deg, #fff9c4, #ffeb3b);
+        box-shadow: 0 0 0 3px rgba(255,213,79,.25);
+      }
+
+      .stage{
+        position:relative;
+        border-radius: var(--radius);
+        padding: 16px 14px;
+        background: linear-gradient(180deg, rgba(255,255,255,.7), rgba(255,255,255,.35));
+        border:1px solid rgba(18, 48, 78, .08);
+        overflow:hidden;
+      }
+
+      /* Spring grass at bottom of the scene */
+      .snowGround{
+        position:absolute;
+        left:-10%;
+        right:-10%;
+        bottom:-40px;
+        height: 180px;
+        border-radius: 999px;
+        background:
+          radial-gradient(closest-side at 50% 40%, rgba(232,245,212,.95), rgba(255,255,255,0) 70%),
+          radial-gradient(240px 120px at 25% 45%, rgba(200,230,160,.9), rgba(255,255,255,0) 70%),
+          radial-gradient(260px 120px at 65% 42%, rgba(220,238,195,.92), rgba(255,255,255,0) 72%),
+          linear-gradient(180deg, rgba(255,255,255,.0), rgba(220,235,195,.88));
+        filter: blur(.6px);
+        pointer-events:none;
+      }
+
+      /* Falling spring petals / blossoms */
+      .snowLayer{
+        position:absolute;
+        inset:0;
+        pointer-events:none;
+        overflow:hidden;
+        z-index: 0;
+      }
+      .snowflake{
+        position:absolute;
+        top:-14px;
+        left: var(--x, 50%);
+        width: var(--s, 6px);
+        height: var(--s, 6px);
+        border-radius: 999px;
+        opacity: var(--o, .75);
+        background: var(--petal-color, radial-gradient(circle at 30% 30%, rgba(255,255,255,.9), rgba(255,250,240,.6)));
+        filter: blur(.2px) drop-shadow(0 4px 8px rgba(45,58,31,.06));
+        transform: translate3d(0, 0, 0);
+      }
+      .snowflake.fall{
+        animation: snowFall var(--d, 8s) linear infinite;
+        animation-delay: var(--delay, 0s);
+      }
+      @keyframes snowFall{
+        0%{
+          transform: translate3d(var(--dx0, 0px), -10px, 0) rotate(0deg);
+        }
+        100%{
+          transform: translate3d(var(--dx1, 0px), calc(100vh + 240px), 0) rotate(360deg);
+        }
+      }
+
+      .game{
+        display:grid;
+        grid-template-columns: 1.05fr .95fr;
+        align-items:center;
+        gap: 10px;
+        min-height: 360px;
+        position:relative;
+        z-index: 1; /* above snow */
+      }
+      @media (max-width: 840px){
+        .game{ grid-template-columns: 1fr; min-height: 520px; }
+      }
+
+      /* ---------- Nugget (fluffy round yellow duck) ---------- */
+      .pip{
+        position:relative;
+        width:min(420px, 100%);
+        margin-inline:auto;
+        display:grid;
+        place-items:center;
+        padding: 6px 0;
+        user-select:none;
+        transform-origin: 55% 75%;
+        animation: pipIdle 1.75s ease-in-out infinite;
+      }
+      .pip[data-state="bonk"]{ animation: none; }
+      .pip[data-state="celebrate"]{ animation: pipCelebrate .62s ease-in-out infinite; }
+
+      @keyframes pipIdle{
+        0%, 100%{ transform: translateY(0) rotate(-.6deg); }
+        50%{ transform: translateY(-5px) rotate(.6deg); }
+      }
+      @keyframes pipCelebrate{
+        0%, 100%{ transform: translateY(0) rotate(-1deg); }
+        50%{ transform: translateY(-10px) rotate(1.5deg); }
+      }
+
+      .pip .sparkle{
+        position:absolute;
+        inset:auto;
+        width: 16px; height:16px;
+        opacity: .0;
+        pointer-events:none;
+        filter: drop-shadow(0 3px 6px rgba(10,28,48,.18));
+      }
+
+      /* Fluffy round yellow body */
+      .pip .body{
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 35% 35%, #fff9c4, #ffeb3b 28%, #ffc107 55%, #ffb300 85%);
+        position:relative;
+        box-shadow:
+          0 14px 28px rgba(10,28,48,.14),
+          inset -8px -12px 24px rgba(255,193,7,.25),
+          inset 8px 8px 20px rgba(255,255,255,.5);
+      }
+      .pip .cheek{
+        position:absolute;
+        top: 100px;
+        width: 24px; height: 16px;
+        border-radius: 999px;
+        background: rgba(255,167,38,.35);
+        filter: blur(.5px);
+      }
+      .pip .cheek.left{ left: 48px; }
+      .pip .cheek.right{ right: 48px; }
+
+      .pip .eye{
+        position:absolute;
+        top: 78px;
+        width: 20px;
+        height: 24px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 40% 30%, #ffffff 0 18%, #1a1a2e 22% 100%);
+        box-shadow: 0 4px 0 rgba(10,28,48,.08);
+      }
+      .pip .eye.left{ left: 68px; transform: rotate(-4deg); }
+      .pip .eye.right{ right: 68px; transform: rotate(4deg); }
+
+      /* Duck bill */
+      .pip .beak{
+        position:absolute;
+        left:50%;
+        top: 108px;
+        width: 56px;
+        height: 28px;
+        transform: translateX(-50%);
+        background: linear-gradient(180deg, #ffb74d, #ff9800 40%, #f57c00);
+        border-radius: 50% 50% 45% 45%;
+        clip-path: ellipse(52% 48% at 50% 50%);
+        box-shadow: 0 4px 0 rgba(10,28,48,.1), inset 0 2px 0 rgba(255,255,255,.4);
+      }
+
+      /* Wings (fluffy, same yellow) */
+      .pip .wing{
+        position:absolute;
+        top: 115px;
+        width: 72px;
+        height: 90px;
+        background: radial-gradient(70px 85px at 45% 35%, #fff59d, #ffc107 50%, #ffb300);
+        border-radius: 50% 50% 45% 45%;
+        transform-origin: 50% 20%;
+        box-shadow: 0 8px 14px rgba(10,28,48,.1), inset 2px 4px 8px rgba(255,255,255,.4);
+      }
+      .pip .wing.left{ left: -20px; transform: rotate(12deg); }
+      .pip .wing.right{ right: -20px; transform: rotate(-12deg); }
+
+      /* Bonk: duck leans + right wing swings forward */
+      .pip.bonk{
+        animation: pipBonk .22s ease-out 1;
+      }
+      @keyframes pipBonk{
+        0%{ transform: translateY(-2px) rotate(-.4deg); }
+        55%{ transform: translate(14px, 2px) rotate(2.6deg); }
+        100%{ transform: translateY(0) rotate(-.5deg); }
+      }
+      .pip.bonk .wing.right{
+        animation: wingBonk .22s ease-out 1;
+      }
+      @keyframes wingBonk{
+        0%{ transform: rotate(-12deg); }
+        55%{ transform: rotate(-62deg) translateY(-2px); }
+        100%{ transform: rotate(-16deg); }
+      }
+
+      .pip .feet{
+        display:flex;
+        gap: 36px;
+        margin-top: -4px;
+      }
+      .pip .foot{
+        width: 52px;
+        height: 22px;
+        background: linear-gradient(180deg, #ffb74d, #ff9800);
+        border-radius: 50% 50% 45% 45%;
+        box-shadow: 0 8px 14px rgba(10,28,48,.1);
+      }
+
+      /* ---------- Gift ---------- */
+      .giftZone{
+        display:grid;
+        place-items:center;
+        gap: 12px;
+        width:min(430px, 100%);
+        margin-inline:auto;
+      }
+
+      .giftHint{
+        text-align:center;
+        color: var(--muted);
+        font-size: 13px;
+        line-height:1.3;
+        margin: 0;
+      }
+
+      .giftButton{
+        border:0;
+        background:transparent;
+        padding: 0;
+        cursor:pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .giftButton:disabled{ cursor: default; }
+
+      .gift{
+        position:relative;
+        width: 240px;
+        height: 210px;
+        filter: drop-shadow(0 16px 22px rgba(10,28,48,.20));
+        transform: translateZ(0);
+      }
+
+      .box{
+        position:absolute;
+        left: 18px;
+        right: 18px;
+        top: 64px;
+        bottom: 10px;
+        border-radius: 24px;
+        background:
+          radial-gradient(120px 90px at 30% 25%, rgba(255,255,255,.45), rgba(255,255,255,0) 70%),
+          linear-gradient(180deg, #ff5f77, #ff2f62 70%);
+        border: 1px solid rgba(255,255,255,.55);
+        overflow:hidden;
+      }
+
+      .box::before{
+        /* Ribbon vertical */
+        content:"";
+        position:absolute;
+        left:50%;
+        top:-8px;
+        width: 34px;
+        height: 120%;
+        transform: translateX(-50%);
+        background: linear-gradient(180deg, #fff2a0, #ffd057 75%);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.55);
+      }
+      .box::after{
+        /* Crack overlay (progressively revealed via opacity + clip) */
+        content:"";
+        position:absolute;
+        inset:0;
+        background:
+          linear-gradient(135deg, rgba(255,255,255,.0) 0 38%, rgba(255,255,255,.85) 40% 41%, rgba(255,255,255,0) 43% 100%),
+          linear-gradient(210deg, rgba(255,255,255,.0) 0 48%, rgba(255,255,255,.9) 50% 51%, rgba(255,255,255,0) 53% 100%),
+          linear-gradient(25deg, rgba(255,255,255,.0) 0 60%, rgba(255,255,255,.8) 62% 63%, rgba(255,255,255,0) 66% 100%);
+        opacity: var(--crackOpacity, 0);
+        clip-path: inset(0 calc(100% - var(--crackReveal, 0%)) 0 0);
+        filter: drop-shadow(0 2px 0 rgba(10,28,48,.08));
+        pointer-events:none;
+      }
+
+      .lid{
+        position:absolute;
+        left: 8px;
+        right: 8px;
+        top: 38px;
+        height: 78px;
+        border-radius: 24px;
+        background:
+          radial-gradient(120px 90px at 30% 25%, rgba(255,255,255,.45), rgba(255,255,255,0) 70%),
+          linear-gradient(180deg, #ff7c8e, #ff4a6c 75%);
+        border: 1px solid rgba(255,255,255,.58);
+        transform-origin: 50% 85%;
+        transition: transform 520ms cubic-bezier(.17,.9,.28,1.1), opacity 520ms ease;
+        overflow:hidden;
+      }
+
+      .lid::before{
+        /* Ribbon top */
+        content:"";
+        position:absolute;
+        left:50%;
+        top:-10px;
+        width: 36px;
+        height: 120%;
+        transform: translateX(-50%);
+        background: linear-gradient(180deg, #fff2a0, #ffd057 75%);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.55);
+        transition: transform 320ms ease, filter 320ms ease;
+      }
+
+      .bow{
+        position:absolute;
+        left:50%;
+        top: 26px;
+        width: 86px;
+        height: 50px;
+        transform: translateX(-50%);
+        transition: transform 320ms ease, opacity 320ms ease;
+      }
+      .bow::before, .bow::after{
+        content:"";
+        position:absolute;
+        top: 10px;
+        width: 44px;
+        height: 34px;
+        border-radius: 20px 22px 22px 20px;
+        background: linear-gradient(180deg, #fff7bd, #ffd057);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.55);
+      }
+      .bow::before{ left: 0; transform: rotate(16deg); }
+      .bow::after{ right: 0; transform: rotate(-16deg); }
+      .knot{
+        position:absolute;
+        left:50%;
+        top: 20px;
+        width: 18px;
+        height: 18px;
+        transform: translateX(-50%);
+        border-radius: 8px;
+        background: linear-gradient(180deg, #fff7bd, #ffd057);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,.55);
+      }
+
+      .shine{
+        position:absolute;
+        inset:0;
+        background: radial-gradient(140px 90px at 20% 18%, rgba(255,255,255,.35), rgba(255,255,255,0) 60%);
+        pointer-events:none;
+        mix-blend-mode: screen;
+      }
+
+      .gift.shake{ animation: giftShake .18s ease-out 1; }
+      @keyframes giftShake{
+        0%{ transform: translateX(0) rotate(0deg); }
+        30%{ transform: translateX(-3px) rotate(-1.2deg); }
+        65%{ transform: translateX(3px) rotate(1deg); }
+        100%{ transform: translateX(0) rotate(0deg); }
+      }
+
+      .impactStars{
+        position:absolute;
+        left:50%;
+        top: 94px;
+        width: 160px;
+        height: 90px;
+        transform: translateX(-50%);
+        pointer-events:none;
+        opacity:0;
+      }
+      .gift.impact .impactStars{ animation: starsPop .26s ease-out 1; }
+      @keyframes starsPop{
+        0%{ opacity:0; transform: translateX(-50%) scale(.85); }
+        35%{ opacity:1; transform: translateX(-50%) scale(1); }
+        100%{ opacity:0; transform: translateX(-50%) scale(1.08); }
+      }
+
+      .star{
+        position:absolute;
+        width: 14px; height:14px;
+        background: radial-gradient(circle at 30% 25%, #ffffff, #fff0 52%), linear-gradient(180deg, #7b6bff, #ff6aa8);
+        clip-path: polygon(50% 0%, 62% 33%, 98% 36%, 71% 58%, 80% 92%, 50% 73%, 20% 92%, 29% 58%, 2% 36%, 38% 33%);
+        filter: drop-shadow(0 6px 10px rgba(10,28,48,.18));
+      }
+      .star.s1{ left: 14px; top: 32px; transform: rotate(10deg); }
+      .star.s2{ left: 68px; top: 8px; transform: rotate(-14deg) scale(1.1); }
+      .star.s3{ right: 54px; top: 14px; transform: rotate(18deg) scale(.95); }
+      .star.s4{ right: 18px; top: 40px; transform: rotate(-10deg) scale(1.05); }
+
+      /* Gift progress visuals */
+      .gift[data-phase="1"] .lid::before{ transform: translateX(-50%) rotate(-1deg); filter: saturate(1.05); }
+      .gift[data-phase="2"] .bow{ transform: translateX(-50%) rotate(-2deg) translateY(1px); opacity:.95; }
+      .gift[data-phase="3"] .lid::before{ transform: translateX(-50%) rotate(2deg) translateY(1px); }
+      .gift[data-phase="4"] .bow{ transform: translateX(-50%) rotate(3deg) translateY(2px); opacity:.9; }
+
+      /* Open state */
+      .gift.open .lid{ transform: translateY(-64px) rotate(-18deg); opacity:.95; }
+      .gift.open .lid::before{ transform: translateX(-50%) rotate(12deg) translateY(-2px); }
+      .gift.open .bow{ transform: translateX(-50%) rotate(-8deg) translateY(-14px) scale(.92); opacity:.88; }
+
+      /* ---------- UI text ---------- */
+      .hud{
+        display:grid;
+        place-items:center;
+        gap: 8px;
+        padding: 10px 8px 2px;
+      }
+      .progress{
+        margin:0;
+        font-weight: 800;
+        font-size: 16px;
+        text-align:center;
+      }
+      .progress span{ color: var(--accent2); }
+      .dialogue{
+        margin:0;
+        font-size: 14px;
+        color: var(--muted);
+        text-align:center;
+        min-height: 1.4em;
+      }
+
+      .card{
+        margin-top: 4px;
+        width:min(620px, 100%);
+        background: rgba(255,255,255,.92);
+        border: 1px solid rgba(18, 48, 78, .10);
+        border-radius: 20px;
+        padding: 14px 14px;
+        box-shadow: var(--shadow-soft);
+        display:none;
+      }
+      .card.show{ display:block; animation: cardIn 420ms ease-out 1; }
+      @keyframes cardIn{
+        0%{ opacity:0; transform: translateY(8px) scale(.98); }
+        100%{ opacity:1; transform: translateY(0) scale(1); }
+      }
+      .card h2{
+        margin:0 0 8px 0;
+        font-size: 18px;
+        letter-spacing:-.01em;
+      }
+      .card .prize{
+        display:grid;
+        gap:6px;
+        color: var(--ink);
+        font-weight: 800;
+      }
+      .card .phone{
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-weight: 800;
+        letter-spacing:.08em;
+        font-size: 16px;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: linear-gradient(180deg, rgba(123,107,255,.10), rgba(255,106,168,.08));
+        border: 1px solid rgba(18, 48, 78, .10);
+        width: fit-content;
+      }
+
+      .actions{
+        margin-top: 10px;
+        display:flex;
+        justify-content:center;
+      }
+
+      .btn{
+        border: 0;
+        cursor:pointer;
+        font-weight: 850;
+        padding: 11px 14px;
+        border-radius: 999px;
+        color: #071420;
+        background: linear-gradient(180deg, #ffffff, #f5fbff);
+        box-shadow: 0 12px 26px rgba(10,28,48,.12);
+        border: 1px solid rgba(18, 48, 78, .10);
+        transition: transform 120ms ease, box-shadow 120ms ease, filter 120ms ease;
+      }
+      .btn:hover{ filter: saturate(1.06); }
+      .btn:active{ transform: translateY(1px) scale(.99); box-shadow: 0 10px 20px rgba(10,28,48,.10); }
+
+      /* Confetti (in DOM; runs only at reveal) */
+      .confettiLayer{
+        position:absolute;
+        inset:0;
+        pointer-events:none;
+        overflow:hidden;
+      }
+      .confetti{
+        position:absolute;
+        width: 10px;
+        height: 16px;
+        border-radius: 4px;
+        opacity:0;
+        transform: translateY(0) rotate(0deg);
+      }
+      .confetti.burst{
+        opacity:1;
+        animation: confettiFall var(--t, 1200ms) cubic-bezier(.13,.73,.25,1) forwards;
+      }
+      @keyframes confettiFall{
+        0%{
+          transform: translate(var(--x0, 0px), var(--y0, 0px)) rotate(var(--r0, 0deg));
+          filter: drop-shadow(0 10px 16px rgba(10,28,48,.10));
+        }
+        100%{
+          transform: translate(var(--x1, 0px), var(--y1, 420px)) rotate(var(--r1, 420deg));
+          opacity: 0;
+        }
+      }
+
+      /* Accessibility: reduce motion */
+      @media (prefers-reduced-motion: reduce){
+        .pip, .gift.shake, .gift.impact .impactStars, .card.show, .confetti.burst{
+          animation: none !important;
+          transition: none !important;
+        }
+        .snowflake.fall{ animation: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <main class="panel" aria-label="Nugget the Duck’s Mystery Gift">
+        <header>
+          <div class="title">
+            <h1>Nugget the Duck’s Mystery Gift</h1>
+            <p>Click the present 100 times to help Nugget open it.</p>
+          </div>
+          <div class="pill" aria-live="polite">
+            <span class="dot" aria-hidden="true"></span>
+            <span id="statusPill">Ready to bonk</span>
+          </div>
+        </header>
+
+        <section class="stage">
+          <div class="snowLayer" id="snowLayer" aria-hidden="true"></div>
+          <div class="confettiLayer" id="confettiLayer" aria-hidden="true"></div>
+
+          <div class="game">
+            <div class="pip" id="pip" aria-label="Nugget the duck">
+              <div class="body">
+                <div class="eye left"></div>
+                <div class="eye right"></div>
+                <div class="beak" aria-hidden="true"></div>
+                <div class="cheek left" aria-hidden="true"></div>
+                <div class="cheek right" aria-hidden="true"></div>
+                <div class="wing left" aria-hidden="true"></div>
+                <div class="wing right" aria-hidden="true"></div>
+              </div>
+              <div class="feet" aria-hidden="true">
+                <div class="foot"></div>
+                <div class="foot"></div>
+              </div>
+            </div>
+
+            <div class="giftZone" aria-label="Gift area">
+              <p class="giftHint">Tap/click the gift box to bonk it.</p>
+              <button class="giftButton" id="giftButton" aria-label="Mystery gift box">
+                <div class="gift" id="gift" data-phase="0">
+                  <div class="lid" aria-hidden="true">
+                    <div class="bow" aria-hidden="true">
+                      <div class="knot" aria-hidden="true"></div>
+                    </div>
+                    <div class="shine" aria-hidden="true"></div>
+                  </div>
+                  <div class="box" aria-hidden="true">
+                    <div class="shine" aria-hidden="true"></div>
+                  </div>
+
+                  <div class="impactStars" aria-hidden="true">
+                    <div class="star s1"></div>
+                    <div class="star s2"></div>
+                    <div class="star s3"></div>
+                    <div class="star s4"></div>
+                  </div>
+                </div>
+              </button>
+
+              <div class="hud" aria-live="polite">
+                <p class="progress" id="progressText">Helping Nugget open the gift… <span>(0 / 100 clicks)</span></p>
+                <p class="dialogue" id="dialogueText">Nugget says: This gift is stubborn!</p>
+              </div>
+
+              <div class="card" id="revealCard" aria-live="polite">
+                <h2>🎉 Nugget finally opened the mystery gift!</h2>
+                <div class="prize">
+                  <div>Your prize: my number</div>
+                  <div class="phone">(346) 380-0746</div>
+                </div>
+                <div class="actions">
+                  <button class="btn" id="playAgain">Play Again</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="snowGround" aria-hidden="true"></div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      /*
+        Nugget the Duck’s Mystery Gift
+        - Single-file mini game: HTML/CSS/vanilla JS
+        - Click the gift exactly 100 times to open it
+        - Bonk animation + progressive gift cracking + confetti reveal
+      */
+      (() => {
+        const MAX_CLICKS = 100;
+
+        const pip = document.getElementById("pip");
+        const gift = document.getElementById("gift");
+        const giftButton = document.getElementById("giftButton");
+        const progressText = document.getElementById("progressText");
+        const dialogueText = document.getElementById("dialogueText");
+        const statusPill = document.getElementById("statusPill");
+        const revealCard = document.getElementById("revealCard");
+        const playAgain = document.getElementById("playAgain");
+        const confettiLayer = document.getElementById("confettiLayer");
+        const snowLayer = document.getElementById("snowLayer");
+
+        let clicks = 0;
+        let opened = false;
+        let lastDialoguePick = "";
+
+        const DIALOGUE = [
+          "Nugget says: This gift is stubborn!",
+          "Bonk!",
+          "Nugget says: Keep going!",
+          "Nugget says: Almost there!",
+          "Nugget says: I believe in us!",
+          "Nugget says: One more bonk… (well, maybe 99 more)."
+        ];
+
+        function clamp01(n){ return Math.max(0, Math.min(1, n)); }
+
+        function rand(min, max){ return min + Math.random() * (max - min); }
+
+        function initSnow() {
+          // Lightweight DOM snowflakes. (Works offline, no canvas needed.)
+          if (!snowLayer) return;
+          snowLayer.innerHTML = "";
+
+          const count = Math.min(120, Math.max(70, Math.floor(window.innerWidth / 14)));
+          for (let i = 0; i < count; i++) {
+            const flake = document.createElement("div");
+            flake.className = "snowflake fall";
+
+            const springColors = [
+              "radial-gradient(circle at 30% 30%, rgba(255,255,255,.95), rgba(255,248,220,.65))",
+              "radial-gradient(circle at 35% 35%, rgba(255,253,231,.9), rgba(255,235,180,.6))",
+              "radial-gradient(circle at 30% 30%, rgba(255,240,245,.9), rgba(255,182,193,.5))",
+              "radial-gradient(circle at 40% 40%, rgba(255,250,240,.9), rgba(255,228,196,.55))"
+            ];
+            flake.style.setProperty("--petal-color", springColors[Math.floor(Math.random() * springColors.length)]);
+
+            const size = rand(3, 8.5);
+            const opacity = rand(0.4, 0.92);
+            const x = rand(0, 100);
+            const dur = rand(6, 13.5);
+            const delay = rand(-dur, 0);
+            const drift0 = rand(-18, 18);
+            const drift1 = drift0 + rand(-55, 55);
+
+            flake.style.setProperty("--s", `${size}px`);
+            flake.style.setProperty("--o", opacity.toFixed(2));
+            flake.style.setProperty("--x", `${x}%`);
+            flake.style.setProperty("--d", `${dur.toFixed(2)}s`);
+            flake.style.setProperty("--delay", `${delay.toFixed(2)}s`);
+            flake.style.setProperty("--dx0", `${drift0.toFixed(1)}px`);
+            flake.style.setProperty("--dx1", `${drift1.toFixed(1)}px`);
+
+            snowLayer.appendChild(flake);
+          }
+        }
+
+        function setProgressUI() {
+          progressText.innerHTML = `Helping Nugget open the gift… <span>(${clicks} / ${MAX_CLICKS} clicks)</span>`;
+
+          const remaining = MAX_CLICKS - clicks;
+          if (opened) statusPill.textContent = "Mystery opened!";
+          else if (clicks === 0) statusPill.textContent = "Ready to bonk";
+          else if (remaining <= 5) statusPill.textContent = "So close…";
+          else statusPill.textContent = "Bonk the box";
+        }
+
+        function setGiftWear() {
+          // Gift phases: 0..4 based on progress; also controls crack reveal.
+          const t = clamp01(clicks / MAX_CLICKS);
+          const phase = Math.min(4, Math.floor(t * 5)); // 0..4
+          gift.dataset.phase = String(phase);
+
+          // Crack overlay is driven by CSS vars.
+          const crackReveal = Math.round(t * 100);
+          const crackOpacity = Math.min(0.92, Math.max(0, (t - 0.10) / 0.90));
+          gift.style.setProperty("--crackReveal", crackReveal + "%");
+          gift.style.setProperty("--crackOpacity", String(crackOpacity));
+        }
+
+        function pickDialogue(force = false) {
+          // Change dialogue occasionally: every 5 clicks or on open.
+          if (!force && clicks % 5 !== 0) return;
+          let next = lastDialoguePick;
+          for (let i = 0; i < 6 && next === lastDialoguePick; i++) {
+            next = DIALOGUE[Math.floor(Math.random() * DIALOGUE.length)];
+          }
+          lastDialoguePick = next;
+          dialogueText.textContent = next;
+        }
+
+        function restartBonkAnimations() {
+          // Re-trigger CSS keyframes reliably by toggling classes.
+          pip.classList.remove("bonk");
+          gift.classList.remove("shake", "impact");
+          // Force reflow.
+          pip.offsetHeight;
+          pip.classList.add("bonk");
+          gift.classList.add("shake", "impact");
+        }
+
+        function burstConfetti() {
+          const colors = [
+            "linear-gradient(180deg, #ff6aa8, #ff2f62)",
+            "linear-gradient(180deg, #7b6bff, #3b86ff)",
+            "linear-gradient(180deg, #15c18c, #7bf5d0)",
+            "linear-gradient(180deg, #ffd057, #ff9e35)",
+            "linear-gradient(180deg, #ffffff, #d7f2ff)"
+          ];
+
+          confettiLayer.innerHTML = "";
+          const count = 72;
+          const rect = confettiLayer.getBoundingClientRect();
+          const originX = rect.width * 0.62;
+          const originY = rect.height * 0.44;
+
+          for (let i = 0; i < count; i++) {
+            const piece = document.createElement("div");
+            piece.className = "confetti";
+
+            const hue = colors[i % colors.length];
+            piece.style.background = hue;
+
+            const sizeW = 7 + Math.random() * 8;
+            const sizeH = 10 + Math.random() * 12;
+            piece.style.width = `${sizeW}px`;
+            piece.style.height = `${sizeH}px`;
+
+            const xJitter = (Math.random() - 0.5) * 50;
+            const yJitter = (Math.random() - 0.5) * 20;
+            piece.style.left = `${originX + xJitter}px`;
+            piece.style.top = `${originY + yJitter}px`;
+
+            const x1 = (Math.random() - 0.5) * 520;
+            const y1 = 320 + Math.random() * 260;
+            const r0 = Math.floor(Math.random() * 360);
+            const r1 = 360 + Math.floor(Math.random() * 720);
+            const t = 950 + Math.random() * 900;
+            piece.style.setProperty("--x0", "0px");
+            piece.style.setProperty("--y0", "0px");
+            piece.style.setProperty("--x1", `${x1}px`);
+            piece.style.setProperty("--y1", `${y1}px`);
+            piece.style.setProperty("--r0", `${r0}deg`);
+            piece.style.setProperty("--r1", `${r1}deg`);
+            piece.style.setProperty("--t", `${t}ms`);
+
+            // Scatter slight delay for a more natural burst.
+            piece.style.animationDelay = `${Math.random() * 90}ms`;
+
+            confettiLayer.appendChild(piece);
+            // Next frame: trigger animation.
+            requestAnimationFrame(() => piece.classList.add("burst"));
+          }
+        }
+
+        function openGift() {
+          opened = true;
+          gift.classList.add("open");
+          giftButton.disabled = true;
+
+          pickDialogue(true);
+          dialogueText.textContent = "Nugget says: We did it!";
+          statusPill.textContent = "Surprise!";
+
+          pip.dataset.state = "celebrate";
+          burstConfetti();
+
+          // Reveal card after the lid pops.
+          window.setTimeout(() => revealCard.classList.add("show"), 360);
+        }
+
+        function onGiftClick() {
+          if (opened) return;
+
+          clicks = Math.min(MAX_CLICKS, clicks + 1);
+          setProgressUI();
+          setGiftWear();
+          pickDialogue(false);
+          restartBonkAnimations();
+
+          if (clicks >= MAX_CLICKS) openGift();
+        }
+
+        function resetGame() {
+          clicks = 0;
+          opened = false;
+          lastDialoguePick = "";
+
+          pip.dataset.state = "";
+          pip.classList.remove("bonk");
+          gift.classList.remove("open", "shake", "impact");
+          gift.dataset.phase = "0";
+          gift.style.setProperty("--crackReveal", "0%");
+          gift.style.setProperty("--crackOpacity", "0");
+
+          giftButton.disabled = false;
+          revealCard.classList.remove("show");
+          confettiLayer.innerHTML = "";
+
+          dialogueText.textContent = "Nugget says: This gift is stubborn!";
+          setProgressUI();
+        }
+
+        // Input handlers (click + keyboard)
+        giftButton.addEventListener("click", onGiftClick);
+        giftButton.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onGiftClick();
+          }
+        });
+        playAgain.addEventListener("click", resetGame);
+
+        // Initial paint.
+        setProgressUI();
+        setGiftWear();
+        initSnow();
+
+        // Re-seed snow density on resize (debounced).
+        let snowResizeTimer = 0;
+        window.addEventListener("resize", () => {
+          window.clearTimeout(snowResizeTimer);
+          snowResizeTimer = window.setTimeout(initSnow, 180);
+        });
+      })();
+    </script>
+  </body>
+</html>
